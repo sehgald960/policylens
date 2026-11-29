@@ -1,5 +1,9 @@
 # Console
 
+**Live link:** https://policylens-lyart.vercel.app/policies
+
+Insurer staff console for PolicyLens. Story 1.1 shows every uploaded policy with loading, empty and error states.
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
 
 ## Development server
