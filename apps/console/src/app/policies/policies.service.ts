@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { ENVIRONMENT } from '../core/env';
+import { supabaseHeaders } from '../core/supabase-headers';
 
 export interface Policy {
   id: string;
@@ -15,10 +16,7 @@ export class PoliciesService {
 
   readonly listPolicies = httpResource<Policy[]>(() => ({
     url: `${this.#env.supabaseUrl}/rest/v1/policies`,
-    headers: {
-      apikey: this.#env.supabaseAnonKey,
-      Authorization: `Bearer ${this.#env.supabaseAnonKey}`,
-    },
+    headers: supabaseHeaders(this.#env),
     params: {
       select: 'id,name,status,created_at',
       order: 'created_at.desc',
