@@ -1,0 +1,58 @@
+.count {
+  font-weight: normal;
+  font-size: 1rem;
+}
+
+.state {
+  padding: 1rem 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(12rem, 20rem) 1fr;
+  gap: 1.5rem;
+}
+
+.queue {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  button {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.5rem;
+    text-align: left;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      border-color: #333;
+      background: #f0f0f0;
+    }
+  }
+}
+
+dt {
+  font-weight: 600;
+  margin-top: 0.75rem;
+}
+
+dd {
+  margin: 0;
+}
+
+.skeleton-row {
+  height: 2rem;
+  margin-bottom: 0.5rem;
+  border-radius: 4px;
+  background: #e5e5e5;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

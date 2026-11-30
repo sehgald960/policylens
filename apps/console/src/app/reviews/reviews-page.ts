@@ -1,8 +1,16 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ReviewsStore } from './reviews.store';
 
 @Component({
   selector: 'app-reviews-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<h2>Reviews</h2>`,
+  templateUrl: './reviews-page.html',
+  styleUrl: './reviews-page.scss',
 })
-export class ReviewsPage {}
+export class ReviewsPage {
+  protected readonly store = inject(ReviewsStore);
+
+  constructor() {
+    void this.store.load();
+  }
+}
