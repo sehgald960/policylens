@@ -1,0 +1,56 @@
+<h2>
+  Reviews
+  @if (store.loadStatus() === 'loaded') {
+    <span class="count">({{ store.pendingCount() }} pending)</span>
+  }
+</h2>
+
+@if (store.loadStatus() === 'error') {
+  <div class="state" role="alert">
+    <p>Could not load summaries. Check your connection and try again.</p>
+    <button type="button" (click)="store.load()">Retry</button>
+  </div>
+} @else if (store.loadStatus() === 'loaded') {
+  @if (store.queue().length === 0) {
+    <p class="state">Nothing is waiting for review.</p>
+  } @else {
+    <div class="layout">
+      <ul class="queue">
+        @for (summary of store.queue(); track summary.id) {
+          <li>
+            <button
+              type="button"
+              [attr.aria-pressed]="store.selected()?.id === summary.id"
+              (click)="store.select(summary.id)"
+            >
+              <strong>{{ summary.insurer }}</strong>
+              <span>{{ summary.policy_type }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+
+      <section class="detail" aria-live="polite">
+        @if (store.selected(); as selected) {
+          <h3>{{ selected.insurer }}</h3>
+          <app-summary-form
+            [summary]="selected"
+            [busy]="store.submitting()"
+            (decided)="store.applyDecision($event.decision, $event.fields)"
+          />
+          @if (store.submitError(); as message) {
+            <p class="error" role="alert">{{ message }}</p>
+          }
+        } @else {
+          <p>Select a summary to review it.</p>
+        }
+      </section>
+    </div>
+  }
+} @else {
+  <div class="skeleton" role="status" aria-busy="true" aria-label="Loading summaries">
+    @for (row of [1, 2, 3]; track row) {
+      <div class="skeleton-row"></div>
+    }
+  </div>
+}

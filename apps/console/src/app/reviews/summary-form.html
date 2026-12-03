@@ -1,0 +1,48 @@
+<form [formGroup]="form" (ngSubmit)="saveEdits()" novalidate>
+  @for (field of fields; track field.name) {
+    <div class="field">
+      <label [for]="field.name">{{ field.label }}</label>
+      @if (field.multiline) {
+        <textarea
+          [id]="field.name"
+          [formControlName]="field.name"
+          rows="3"
+          [attr.aria-invalid]="errorFor(field.name) ? 'true' : null"
+          [attr.aria-describedby]="errorFor(field.name) ? field.name + '-error' : null"
+        ></textarea>
+      } @else {
+        <input
+          [id]="field.name"
+          [formControlName]="field.name"
+          type="text"
+          [attr.aria-invalid]="errorFor(field.name) ? 'true' : null"
+          [attr.aria-describedby]="errorFor(field.name) ? field.name + '-error' : null"
+        />
+      }
+      @if (errorFor(field.name); as message) {
+        <p class="error" [id]="field.name + '-error'">{{ message }}</p>
+      }
+    </div>
+  }
+
+  @if (!form.pristine) {
+    <p class="hint">
+      You have unsaved edits. Save them or discard them before confirming.
+    </p>
+  }
+
+  <div class="actions">
+    <button type="button" [disabled]="busy() || !form.pristine" (click)="decide('confirmed')">
+      Confirm
+    </button>
+    <button type="submit" [disabled]="busy() || form.pristine">Save edits</button>
+    <button type="button" [disabled]="busy()" (click)="decide('rejected')">
+      Reject
+    </button>
+    @if (!form.pristine) {
+      <button type="button" [disabled]="busy()" (click)="discardEdits()">
+        Discard edits
+      </button>
+    }
+  </div>
+</form>
