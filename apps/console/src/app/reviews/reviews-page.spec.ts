@@ -68,13 +68,18 @@ describe('ReviewsPage', () => {
     await untilText(fixture, el, 'Nothing is waiting for review.');
   });
 
-  it('shows the details of the summary you select', async () => {
+  it('shows the edit form for the summary you select', async () => {
     const { fixture, el } = setup(async () => [summary('a', 'Apex Health')]);
     await untilText(fixture, el, 'Apex Health');
 
     el.querySelector<HTMLButtonElement>('.queue button')?.click();
 
-    await untilText(fixture, el, '$500,000');
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(el.querySelector<HTMLInputElement>('#sum_insured')?.value).toBe(
+        '$500,000',
+      );
+    });
   });
 
   it('shows an error and recovers when Retry is clicked', async () => {

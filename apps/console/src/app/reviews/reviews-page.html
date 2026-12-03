@@ -33,18 +33,7 @@
       <section class="detail" aria-live="polite">
         @if (store.selected(); as selected) {
           <h3>{{ selected.insurer }}</h3>
-          <dl>
-            <dt>Policy type</dt>
-            <dd>{{ selected.policy_type }}</dd>
-            <dt>Sum insured</dt>
-            <dd>{{ selected.sum_insured }}</dd>
-            <dt>Waiting period</dt>
-            <dd>{{ selected.waiting_period }}</dd>
-            <dt>Exclusions</dt>
-            <dd>{{ selected.exclusions }}</dd>
-            <dt>Claim deadline</dt>
-            <dd>{{ selected.claim_deadline }}</dd>
-          </dl>
+          <app-summary-form [summary]="selected" />
         } @else {
           <p>Select a summary to review it.</p>
         }

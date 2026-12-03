@@ -1,0 +1,26 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.75rem;
+
+  label {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  input,
+  textarea {
+    padding: 0.4rem 0.5rem;
+    font: inherit;
+
+    &[aria-invalid='true'] {
+      border-color: #b00020;
+    }
+  }
+}
+
+.error {
+  margin: 0.25rem 0 0;
+  color: #b00020;
+  font-size: 0.875rem;
+}
