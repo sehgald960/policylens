@@ -31,6 +31,16 @@ function setup(list: ReviewsApi['list']) {
   return { api, fixture, el: fixture.nativeElement as HTMLElement };
 }
 
+function buttonByText(el: HTMLElement, text: string): HTMLButtonElement {
+  const found = Array.from(el.querySelectorAll('button')).find(
+    (b) => b.textContent?.trim() === text,
+  );
+  if (!found) {
+    throw new Error(`No button "${text}"`);
+  }
+  return found;
+}
+
 async function untilText(
   fixture: ComponentFixture<ReviewsPage>,
   el: HTMLElement,
@@ -80,6 +90,37 @@ describe('ReviewsPage', () => {
         '$500,000',
       );
     });
+  });
+
+  it('confirming a summary lowers the pending count without a reload', async () => {
+    const { api, fixture, el } = setup(async () => [
+      summary('a', 'Apex Health'),
+      summary('b', 'DriveGuard Inc'),
+    ]);
+    await untilText(fixture, el, '(2 pending)');
+    el.querySelector<HTMLButtonElement>('.queue button')?.click();
+    await untilText(fixture, el, 'Save edits');
+
+    buttonByText(el, 'Confirm').click();
+
+    await untilText(fixture, el, '(1 pending)');
+    expect(api.submit).toHaveBeenCalledWith('a', 'confirmed', undefined);
+    expect(el.querySelector('.queue')?.textContent).not.toContain('Apex Health');
+    expect(el.querySelector('.queue')?.textContent).toContain('DriveGuard Inc');
+  });
+
+  it('keeps the summary pending and shows an error when saving fails', async () => {
+    const { api, fixture, el } = setup(async () => [summary('a', 'Apex Health')]);
+    api.submit.mockRejectedValue(new Error('server'));
+    await untilText(fixture, el, '(1 pending)');
+    el.querySelector<HTMLButtonElement>('.queue button')?.click();
+    await untilText(fixture, el, 'Save edits');
+
+    buttonByText(el, 'Reject').click();
+
+    await untilText(fixture, el, 'Could not save your decision');
+    expect(el.textContent).toContain('(1 pending)');
+    expect(el.querySelector('.queue')?.textContent).toContain('Apex Health');
   });
 
   it('shows an error and recovers when Retry is clicked', async () => {

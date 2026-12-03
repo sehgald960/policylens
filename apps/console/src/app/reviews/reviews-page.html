@@ -33,7 +33,14 @@
       <section class="detail" aria-live="polite">
         @if (store.selected(); as selected) {
           <h3>{{ selected.insurer }}</h3>
-          <app-summary-form [summary]="selected" />
+          <app-summary-form
+            [summary]="selected"
+            [busy]="store.submitting()"
+            (decided)="store.applyDecision($event.decision, $event.fields)"
+          />
+          @if (store.submitError(); as message) {
+            <p class="error" role="alert">{{ message }}</p>
+          }
         } @else {
           <p>Select a summary to review it.</p>
         }

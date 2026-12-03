@@ -15,6 +15,7 @@ interface ReviewsState {
   items: Summary[];
   selectedId: string | null;
   loadStatus: LoadStatus;
+  submitting: boolean;
   submitError: string | null;
 }
 
@@ -22,6 +23,7 @@ const initialState: ReviewsState = {
   items: [],
   selectedId: null,
   loadStatus: 'idle',
+  submitting: false,
   submitError: null,
 };
 
@@ -57,9 +59,10 @@ export const ReviewsStore = signalStore(
       fields?: SummaryFields,
     ): Promise<void> {
       const selected = store.selected();
-      if (!selected) {
+      if (!selected || store.submitting()) {
         return;
       }
+      patchState(store, { submitting: true, submitError: null });
       try {
         await api.submit(selected.id, decision, fields);
         patchState(store, {
@@ -69,10 +72,11 @@ export const ReviewsStore = signalStore(
               s.id === selected.id ? { ...s, ...fields, status: decision } : s,
             ),
           selectedId: null,
-          submitError: null,
+          submitting: false,
         });
       } catch {
         patchState(store, {
+          submitting: false,
           submitError: 'Could not save your decision. Please try again.',
         });
       }

@@ -52,6 +52,7 @@ function fieldsOf(summary: Summary): SummaryFields {
 })
 export class SummaryForm {
   readonly summary = input.required<Summary>();
+  readonly busy = input(false);
   readonly decided = output<{
     decision: ReviewDecision;
     fields?: SummaryFields;
@@ -96,6 +97,14 @@ export class SummaryForm {
       return `Use at most ${MAX_LENGTH[name]} characters.`;
     }
     return 'This field is required.';
+  }
+
+  protected decide(decision: 'confirmed' | 'rejected'): void {
+    this.decided.emit({ decision });
+  }
+
+  protected discardEdits(): void {
+    this.form.reset(fieldsOf(this.summary()));
   }
 
   protected saveEdits(): void {

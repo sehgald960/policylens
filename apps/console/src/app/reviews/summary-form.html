@@ -25,5 +25,24 @@
     </div>
   }
 
-  <button type="submit" [disabled]="form.pristine">Save edits</button>
+  @if (!form.pristine) {
+    <p class="hint">
+      You have unsaved edits. Save them or discard them before confirming.
+    </p>
+  }
+
+  <div class="actions">
+    <button type="button" [disabled]="busy() || !form.pristine" (click)="decide('confirmed')">
+      Confirm
+    </button>
+    <button type="submit" [disabled]="busy() || form.pristine">Save edits</button>
+    <button type="button" [disabled]="busy()" (click)="decide('rejected')">
+      Reject
+    </button>
+    @if (!form.pristine) {
+      <button type="button" [disabled]="busy()" (click)="discardEdits()">
+        Discard edits
+      </button>
+    }
+  </div>
 </form>

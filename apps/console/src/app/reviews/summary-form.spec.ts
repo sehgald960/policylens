@@ -46,6 +46,16 @@ function type(
   fixture.detectChanges();
 }
 
+function buttonByText(el: HTMLElement, text: string) {
+  const found = Array.from(el.querySelectorAll('button')).find(
+    (b) => b.textContent?.trim() === text,
+  );
+  if (!found) {
+    throw new Error(`No button "${text}"`);
+  }
+  return found;
+}
+
 function saveButton(el: HTMLElement) {
   return el.querySelector<HTMLButtonElement>('button[type="submit"]')!;
 }
@@ -119,6 +129,56 @@ describe('SummaryForm', () => {
         claim_deadline: '90 days',
       },
     });
+  });
+
+  it('Confirm emits a confirmed decision with no fields', () => {
+    const { decided, el } = setup();
+
+    buttonByText(el, 'Confirm').click();
+
+    expect(decided).toHaveBeenCalledWith({ decision: 'confirmed' });
+  });
+
+  it('Reject emits a rejected decision', () => {
+    const { decided, el } = setup();
+
+    buttonByText(el, 'Reject').click();
+
+    expect(decided).toHaveBeenCalledWith({ decision: 'rejected' });
+  });
+
+  it('disables Confirm once there are unsaved edits', () => {
+    const { fixture, el } = setup();
+    expect(buttonByText(el, 'Confirm').disabled).toBe(false);
+
+    type(fixture, 'sum_insured', '$600,000');
+
+    expect(buttonByText(el, 'Confirm').disabled).toBe(true);
+    expect(el.textContent).toContain('You have unsaved edits.');
+  });
+
+  it('Discard edits restores the original values and re-enables Confirm', () => {
+    const { fixture, el } = setup();
+    type(fixture, 'sum_insured', '$600,000');
+
+    buttonByText(el, 'Discard edits').click();
+    fixture.detectChanges();
+
+    expect(control(el, 'sum_insured').value).toBe('$500,000');
+    expect(buttonByText(el, 'Confirm').disabled).toBe(false);
+  });
+
+  it('disables every action while a save is in progress', () => {
+    const { fixture, el } = setup();
+    type(fixture, 'sum_insured', '$600,000');
+
+    fixture.componentRef.setInput('busy', true);
+    fixture.detectChanges();
+
+    expect(buttonByText(el, 'Confirm').disabled).toBe(true);
+    expect(buttonByText(el, 'Save edits').disabled).toBe(true);
+    expect(buttonByText(el, 'Reject').disabled).toBe(true);
+    expect(buttonByText(el, 'Discard edits').disabled).toBe(true);
   });
 
   it('resets to the new values when a different summary is selected', () => {

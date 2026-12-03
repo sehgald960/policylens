@@ -120,6 +120,38 @@ describe('ReviewsStore', () => {
     expect(store.selected()?.id).toBe('a');
   });
 
+  it('ignores a second decision while one is still being saved', async () => {
+    const { api, store } = setup();
+    await store.load();
+    store.select('a');
+    let finish!: () => void;
+    api.submit.mockReturnValue(
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+    );
+
+    const first = store.applyDecision('confirmed');
+    expect(store.submitting()).toBe(true);
+    await store.applyDecision('rejected');
+    expect(api.submit).toHaveBeenCalledTimes(1);
+
+    finish();
+    await first;
+    expect(store.submitting()).toBe(false);
+  });
+
+  it('stops showing as submitting after a failed save', async () => {
+    const { api, store } = setup();
+    await store.load();
+    store.select('a');
+    api.submit.mockRejectedValue(new Error('server'));
+
+    await store.applyDecision('confirmed');
+
+    expect(store.submitting()).toBe(false);
+  });
+
   it('does nothing when no summary is selected', async () => {
     const { api, store } = setup();
     await store.load();

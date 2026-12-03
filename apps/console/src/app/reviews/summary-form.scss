@@ -19,6 +19,17 @@
   }
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+}
+
 .error {
   margin: 0.25rem 0 0;
   color: #b00020;
