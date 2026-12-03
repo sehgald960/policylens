@@ -6,6 +6,7 @@ import {
   withMethods,
   withState,
 } from '@ngrx/signals';
+import { readableMessage } from '../core/readable-http-error';
 import { ReviewDecision, Summary, SummaryFields } from './review.models';
 import { REVIEWS_API } from './reviews-api';
 
@@ -15,6 +16,7 @@ interface ReviewsState {
   items: Summary[];
   selectedId: string | null;
   loadStatus: LoadStatus;
+  loadError: string | null;
   submitting: boolean;
   submitError: string | null;
 }
@@ -23,6 +25,7 @@ const initialState: ReviewsState = {
   items: [],
   selectedId: null,
   loadStatus: 'idle',
+  loadError: null,
   submitting: false,
   submitError: null,
 };
@@ -41,12 +44,15 @@ export const ReviewsStore = signalStore(
   })),
   withMethods((store, api = inject(REVIEWS_API)) => ({
     async load(): Promise<void> {
-      patchState(store, { loadStatus: 'loading' });
+      patchState(store, { loadStatus: 'loading', loadError: null });
       try {
         const items = await api.list();
         patchState(store, { items, loadStatus: 'loaded' });
-      } catch {
-        patchState(store, { loadStatus: 'error' });
+      } catch (error) {
+        patchState(store, {
+          loadStatus: 'error',
+          loadError: readableMessage(error, 'Check your connection and try again.'),
+        });
       }
     },
 
@@ -74,10 +80,10 @@ export const ReviewsStore = signalStore(
           selectedId: null,
           submitting: false,
         });
-      } catch {
+      } catch (error) {
         patchState(store, {
           submitting: false,
-          submitError: 'Could not save your decision. Please try again.',
+          submitError: `Could not save your decision. ${readableMessage(error, 'Please try again.')}`,
         });
       }
     },

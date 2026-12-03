@@ -1,5 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
+import { ReadableHttpError } from '../core/readable-http-error';
 import { Summary, SummaryFields } from './review.models';
 import { REVIEWS_API, ReviewsApi } from './reviews-api';
 import { ReviewsStore } from './reviews.store';
@@ -48,6 +50,44 @@ describe('ReviewsStore', () => {
     await store.load();
 
     expect(store.loadStatus()).toBe('error');
+  });
+
+  it('shows the readable reason when loading fails', async () => {
+    const { api, store } = setup();
+    api.list.mockRejectedValue(
+      new ReadableHttpError('You appear to be offline.', new HttpErrorResponse({ status: 0 })),
+    );
+
+    await store.load();
+
+    expect(store.loadError()).toBe('You appear to be offline.');
+  });
+
+  it('falls back to a generic reason for unexpected load errors', async () => {
+    const { api, store } = setup();
+    api.list.mockRejectedValue(new Error('boom'));
+
+    await store.load();
+
+    expect(store.loadError()).toBe('Check your connection and try again.');
+  });
+
+  it('includes the readable reason when saving fails', async () => {
+    const { api, store } = setup();
+    await store.load();
+    store.select('a');
+    api.submit.mockRejectedValue(
+      new ReadableHttpError(
+        'You do not have permission to do that.',
+        new HttpErrorResponse({ status: 403 }),
+      ),
+    );
+
+    await store.applyDecision('confirmed');
+
+    expect(store.submitError()).toBe(
+      'Could not save your decision. You do not have permission to do that.',
+    );
   });
 
   it('counts only unverified summaries as pending', async () => {
