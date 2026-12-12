@@ -1,9 +1,15 @@
 <header>
   <h1>PolicyLens Console</h1>
-  <nav>
-    <a routerLink="/policies" routerLinkActive="active">Policies</a>
-    <a routerLink="/reviews" routerLinkActive="active">Reviews</a>
-  </nav>
+  @if (auth.isSignedIn()) {
+    <nav>
+      <a routerLink="/policies" routerLinkActive="active">Policies</a>
+      <a routerLink="/reviews" routerLinkActive="active">Reviews</a>
+    </nav>
+    <div class="user">
+      <span>{{ auth.email() }}</span>
+      <button type="button" (click)="signOut()">Sign out</button>
+    </div>
+  }
 </header>
 
 <main>
